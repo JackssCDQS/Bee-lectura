@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bee — Lectura en sílabas</title>
+<meta name="theme-color" content="#f5b700">
+<style>
+@font-face{font-family:'Andika';font-weight:400;font-display:swap;src:url(fonts/andika-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Andika';font-weight:700;font-display:swap;src:url(fonts/andika-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Andika';font-weight:400;font-display:swap;src:url(fonts/andika-latin-ext-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Andika';font-weight:700;font-display:swap;src:url(fonts/andika-latin-ext-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Lexend';font-weight:400;font-display:swap;src:url(fonts/lexend-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Lexend';font-weight:600;font-display:swap;src:url(fonts/lexend-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Lexend';font-weight:700;font-display:swap;src:url(fonts/lexend-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Lexend';font-weight:400;font-display:swap;src:url(fonts/lexend-latin-ext-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-ext-400-normal.woff2) format('woff2')}
+</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8e6,#15120a);--card:light-dark(#ffffff,#221d10);--paper:light-dark(#ffffff,#1b170d);--ink:light-dark(#1f1a10,#f5efe0);--mut:light-dark(#6d634c,#b7ad94);--honey:#f5b700;--honeyd:light-dark(#c78f00,#ffcf40);--line:light-dark(#efe2bf,#3b331f);--r:light-dark(#d11f2f,#ff6f6f);--b:light-dark(#1546c8,#80b2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--honey);color:#1f1a10;display:flex;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top)) max(16px,3vw) 10px;position:sticky;top:0;z-index:5}
+header h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em}
+header .modo{margin-inline-start:auto;font-size:13px;opacity:.8;text-align:end}
+.logo{width:42px;height:42px;flex:none}
+</style>
+<header>
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="22" cy="20" rx="12" ry="9" fill="#fff" opacity=".85" transform="rotate(-25 22 20)"/><ellipse cx="38" cy="18" rx="11" ry="8" fill="#fff" opacity=".85" transform="rotate(20 38 18)"/><ellipse cx="32" cy="38" rx="20" ry="15" fill="#ffd54a" stroke="#1f1a10" stroke-width="3"/><path d="M24 25v26M33 23v30M42 26v24" stroke="#1f1a10" stroke-width="5"/><circle cx="51" cy="34" r="2.5" fill="#1f1a10"/></svg>
+  <h1>Bee · Lectura</h1>
+  <span class="modo" id="modo"></span>
+  <button class="btn ghost" id="cfgBtn" data-a="ajustes" aria-label="Ajustes" style="min-height:48px;padding:6px 10px"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+
+<style>
+main{max-width:1180px;margin:0 auto;padding:22px max(16px,3vw) 80px}
+h2{font-size:clamp(28px,4.5vw,44px);line-height:1.08;margin:8px 0 22px;letter-spacing:-.02em}
+.sub{color:var(--mut);margin:-12px 0 22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 20px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-weight:600}
+.btn svg{width:26px;height:26px;flex:none}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.big{min-height:84px;font-size:20px;padding:14px 26px;border-radius:22px}
+.honey{background:var(--honey);color:#1f1a10;border-color:var(--honey)}
+.ghost{background:none;border-color:transparent}
+.danger{color:var(--r)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.back{min-height:48px}
+.who-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+.who{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 14px;border-radius:26px;border:2px solid var(--line);background:var(--card);font-size:22px;font-weight:700}
+.who small{font-size:14px;font-weight:400;color:var(--mut)}
+.av{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:44px;font-weight:700;color:#fff}
+.av.sm{width:56px;height:56px;font-size:26px}
+.who.add{border-style:dashed;color:var(--mut);justify-content:center}
+.who.add .av{background:none;border:3px dashed var(--line);color:var(--mut)}
+.empty{padding:28px;border:2px dashed var(--line);border-radius:22px;color:var(--mut);text-align:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:22px}
+.tcard{display:flex;flex-direction:column;gap:6px;text-align:start;padding:18px 20px;border-radius:20px;border:2px solid var(--line);background:var(--card)}
+.tcard b{font-size:19px}
+.tcard .pv{font-family:Andika,sans-serif;font-size:20px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tcard small{color:var(--mut)}
+.s0{color:var(--r)}.s1{color:var(--b)}
+.sep{color:var(--mut);font-style:normal;opacity:.6;padding:0 .04em}
+</style>
+<main id="app" aria-live="polite"></main>
+
+<style>
+.cap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-bottom:20px}
+.fotos{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 18px}
+.foto{width:128px;border-radius:14px;border:2px solid var(--line);background:var(--card);overflow:hidden;font-size:13px}
+.foto img{width:100%;height:96px;object-fit:cover;display:block}
+.foto span{display:block;padding:6px 8px}
+.foto.err span{color:var(--r)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--honeyd);border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-1px;margin-inline-end:5px}
+@keyframes sp{to{transform:rotate(1turn)}}
+label.f{display:block;font-weight:600;margin:14px 0 6px}
+input.t,select.t,textarea.t{width:100%;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--paper)}
+textarea.t{min-height:260px;font-family:Andika,sans-serif;font-size:21px;line-height:1.6;resize:vertical}
+.note{font-size:14px;color:var(--mut)}
+.warn{background:light-dark(#fff1c2,#3a2f0c);border-radius:14px;padding:12px 16px;margin:0 0 16px;font-size:15px}
+</style>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-radius:20px;background:var(--card);border:2px solid var(--line);position:sticky;top:66px;z-index:4;margin-bottom:18px}
+.bar .btn{min-height:48px;padding:6px 14px;border-radius:12px;font-size:16px}
+.bar .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar select{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--paper);padding:6px 10px;font-size:16px}
+.bar .grow{flex:1}
+.lectura{background:var(--paper);border-radius:26px;padding:clamp(20px,4vw,48px);border:2px solid var(--line);line-height:var(--lh,1.9);word-spacing:.28em}
+.lectura p{margin:0 0 .7em}
+.lectura .w{white-space:nowrap}
+.ttl{font-size:clamp(24px,3.4vw,34px);margin:0 0 14px;line-height:1.15}
+.ok{color:light-dark(#2d7a3e,#7ad08d);font-weight:600}
+</style>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:20}
+.box{background:var(--card);border-radius:24px;padding:24px;width:min(460px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.box h3{margin:0 0 12px;font-size:24px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+.sw button{width:48px;height:48px;border-radius:50%;border:4px solid transparent}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+</style>
+<div id="modal"></div>
+
+<script>
+// Silabeador castellano / catalán
+const VOW='aeiouáéíóúàèìòùüï';
+const STRONG=new Set([...'aeoáéíóúàèìòùï']);
+const CL=new Set(['pl','pr','bl','br','fl','fr','gl','gr','cl','cr','kl','kr','tr','dr']);
+function units(w,lang){const lw=w.toLowerCase(),u=[];let i=0;while(i<lw.length){const c=lw[i],n=lw[i+1]||'',n2=lw[i+2]||'';if(c==="'"||c==='’'||c==='·'){if(u.length)u[u.length-1].e=i+1;else u.push({s:i,e:i+1,t:'C',k:c});i++;continue}if((c==='q'||c==='g')&&n==='u'&&n2&&'eiéèí'.includes(n2)){u.push({s:i,e:i+2,t:'C',k:c+'u'});i+=2;continue}const dg=c+n;if(dg==='ch'||dg==='ll'||(lang==='es'&&dg==='rr')||(lang==='ca'&&dg==='ny')){u.push({s:i,e:i+2,t:'C',k:dg});i+=2;continue}if(c==='y'){u.push({s:i,e:i+1,t:n&&VOW.includes(n)?'C':'V',k:'y'});i++;continue}u.push({s:i,e:i+1,t:VOW.includes(c)?'V':'C',k:c});i++}return u}
+function syll(w,lang){const u=units(w,lang),g=[];for(let j=0;j<u.length;j++){if(u[j].t!=='V')continue;const prev=j>0&&u[j-1].t==='V'?u[j-1]:null;if(!prev){g.push([j,j]);continue}const a=prev.k,b=u[j].k,last=g[g.length-1];let split=STRONG.has(a)&&STRONG.has(b);if(!split&&lang==='ca'&&!STRONG.has(a)&&STRONG.has(b)){const starts=last[0]===j-1,before=j>1?u[j-2]:null;const afterQG=before&&(before.k==='q'||before.k==='g')&&(a==='u'||a==='ü');const initialI=j-1===0&&(a==='i'||a==='y');split=!(starts&&(afterQG||initialI))}if(split)g.push([j,j]);else last[1]=j}if(g.length<2)return[w];const cl=(p,q)=>CL.has(u[p].k+u[q].k),cuts=[];for(let x=1;x<g.length;x++){const a=g[x-1][1]+1,b=g[x][0],k=b-a;let cut;if(k===0)cut=b;else if(k===1)cut=a;else if(k===2)cut=cl(a,a+1)?a:a+1;else if(k===3)cut=cl(a+1,a+2)?a+1:a+2;else cut=cl(b-2,b-1)?b-2:b-1;cuts.push(cut)}const out=[];let st=0;for(const c of cuts){out.push(w.slice(st,u[c].s));st=u[c].s}out.push(w.slice(st));return out}
+</script>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const COLORS=['#e0a100','#e5534b','#3f9a5c','#3b74d4','#9160d0','#e07a1f'];
+const DEF={size:40,esp:'n',upper:false,sep:false,reset:false,font:'Andika'};
+const FONTS={Andika:'Andika',Lexend:'Lexend','Atkinson':'Atkinson Hyperlegible'};
+const ESP={n:'0',a:'.06em',m:'.14em'};
+const ICON={
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg>',
+  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/></svg>',
+  save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>'
+};
+
+let S={view:'inicio',lector:null,texto:null,editId:null,draft:{titulo:'',texto:'',idioma:'es'}};
+let lectores=[],textos=[],fotos=[],listo=false;
+
+/* ---------- datos (en este dispositivo) ---------- */
+const LS='bee-lectura-v1',LSC='bee-cfg-v1';
+let CFG={url:'',clave:''};
+try{CFG={...CFG,...JSON.parse(localStorage.getItem(LSC)||'{}')}}catch(e){}
+function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LS));if(d){lectores=d.lectores||[];textos=d.textos||[]}}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({lectores,textos}))}catch(e){aviso('No queda espacio para guardar. Borra algún texto antiguo.')}}
+function arr(col){return col==='lectores'?lectores:textos}
+async function put(col,o){const a=arr(col),i=a.findIndex(x=>x.id===o.id);if(i>=0)a[i]=o;else a.push(o);lsSave()}
+async function del(col,id){const a=arr(col),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);lsSave()}
+function modo(){$('#modo').textContent=CFG.url?'Fotos: servicio n8n':''}
+function local(){lsLoad();listo=true;modo();render()}
+function refrescar(){if(['inicio','lector'].includes(S.view)||!$('#app').dataset.v)render()}
+
+/* ---------- utilidades ---------- */
+const lector=()=>lectores.find(l=>l.id===S.lector);
+const aj=()=>({...DEF,...(lector()?.aj||{})});
+const textosDe=id=>textos.filter(t=>t.lectorId===id).sort((a,b)=>(b.creado||0)-(a.creado||0));
+const fecha=ms=>new Date(ms).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
+const WORD=/\p{L}[\p{L}\p{M}·'’]*\p{L}|\p{L}/gu;
+function pintar(texto,lang,o={}){
+  let c=0;
+  return String(texto||'').normalize('NFC').split(/\n+/).filter(p=>p.trim()).map(p=>{
+    let h='',last=0;
+    p.replace(WORD,(m,off)=>{
+      h+=esc(p.slice(last,off));
+      if(o.reset)c=0;
+      h+='<span class="w">'+syll(m,lang).map((s,i)=>(i&&o.sep?'<i class="sep">-</i>':'')+'<span class="s'+(c++%2)+'">'+esc(s)+'</span>').join('')+'</span>';
+      last=off+m.length;return m});
+    return '<p>'+h+esc(p.slice(last))+'</p>';
+  }).join('');
+}
+function adivinaIdioma(t){const s=' '+String(t).toLowerCase()+' ';let ca=0,es=0;
+  for(const w of [' amb ',' els ',' és ',' però ',' que és',' una ',' molt ',' perquè ',' també ',' aquest',' l\'',' d\'','·l','ny',' les ',' dels ',' seu ',' meu '])if(s.includes(w))ca++;
+  for(const w of [' el ',' los ',' con ',' pero ',' muy ',' es ',' porque ',' también ',' este ',' ñ','ñ',' del ',' y ',' su '])if(s.includes(w))es++;
+  return ca>es?'ca':'es'}
+function aviso(t){const m=$('#modal');m.innerHTML='<div class="modal"><div class="box"><h3>Aviso</h3><p></p><div class="row"><button class="btn pri" data-a="cerrar">Vale</button></div></div></div>';m.querySelector('p').textContent=t}
+function go(v,extra={}){Object.assign(S,{view:v},extra);render();scrollTo(0,0)}
+
+/* ---------- vistas ---------- */
+function render(){
+  const app=$('#app');app.dataset.v=S.view;
+  if(!listo){app.innerHTML='<p class="note"><span class="spin"></span>Cargando lectores…</p>';return}
+  if(S.view!=='inicio'&&!lector())S.view='inicio';
+  if(S.view==='inicio')vInicio(app);
+  else if(S.view==='lector')vLector(app);
+  else if(S.view==='nuevo')vNuevo(app);
+  else vLeer(app);
+}
+function vInicio(app){
+  app.innerHTML='<h2>¿Quién va a leer hoy?</h2><div class="who-grid">'+
+    lectores.slice().sort((a,b)=>(a.creado||0)-(b.creado||0)).map(l=>'<button class="who" data-a="abrir" data-id="'+esc(l.id)+'"><span class="av" style="background:'+esc(l.color)+'">'+esc((l.nombre||'?').trim()[0]?.toUpperCase()||'?')+'</span>'+esc(l.nombre)+'<small>'+textosDe(l.id).length+' textos</small></button>').join('')+
+    '<button class="who add" data-a="nuevoLector"><span class="av">+</span>Nuevo lector</button></div>';
+}
+function vLector(app){
+  const l=lector(),ts=textosDe(l.id),a=aj();
+  app.innerHTML='<div class="row"><button class="btn ghost back" data-a="inicio">'+ICON.back+'Lectores</button></div>'+
+  '<div class="row" style="margin:10px 0 18px"><span class="av sm" style="background:'+esc(l.color)+'">'+esc(l.nombre.trim()[0]?.toUpperCase()||'?')+'</span><h2 style="margin:0">'+esc(l.nombre)+'</h2></div>'+
+  '<div class="row"><button class="btn big honey" data-a="nuevo">'+ICON.cam+'Nuevo texto</button></div>'+
+  (ts.length?'<div class="cards">'+ts.map(t=>'<button class="tcard" data-a="leer" data-id="'+esc(t.id)+'"><b>'+esc(t.titulo||'Sin título')+'</b><span class="pv" style="font-family:'+FONTS[a.font]+'">'+pintar(String(t.texto).slice(0,90),t.idioma,a)+'</span><small>'+fecha(t.creado)+' · '+(t.idioma==='ca'?'Català':'Castellano')+'</small></button>').join('')+'</div>'
+  :'<div class="empty" style="margin-top:22px">Todavía no hay textos guardados. Pulsa <b>Nuevo texto</b> y haz una foto de la página que tiene que leer.</div>')+
+  '<p style="margin-top:40px"><button class="btn ghost danger" data-a="borrarLector">Borrar a '+esc(l.nombre)+'</button></p>';
+}
+function vNuevo(app){
+  const l=lector();
+  app.innerHTML='<div class="row"><button class="btn ghost back" data-a="lector">'+ICON.back+esc(l.nombre)+'</button></div>'+
+  '<h2>'+(S.editId?'Corregir el texto':'Nuevo texto')+'</h2>'+
+  (S.editId?'':'<div id="sinia"></div><div class="cap">'+
+   '<label class="btn big honey">'+ICON.cam+'Hacer foto<input type="file" accept="image/*" capture="environment" hidden data-f="foto"></label>'+
+   '<label class="btn big">'+ICON.img+'Elegir de la galería<input type="file" accept="image/*" multiple hidden data-f="foto"></label></div>'+
+   '<p class="note">Si el texto ocupa varias páginas, haz una foto de cada una: se añaden en orden. Encuadra solo el texto, con buena luz y sin sombras.</p>')+
+  '<div class="fotos" id="fotos"></div>'+
+  '<label class="f" for="titulo">Título</label><input class="t" id="titulo" placeholder="Por ejemplo: El erizo y la luna">'+
+  '<label class="f" for="idioma">Idioma del texto</label><select class="t" id="idioma"><option value="es">Castellano</option><option value="ca">Català</option></select>'+
+  '<label class="f" for="texto">Texto <span class="note">(puedes escribirlo, pegarlo o corregir lo que se ha leído de la foto)</span></label><textarea class="t" id="texto" placeholder="Aquí aparecerá el texto de la foto…"></textarea>'+
+  '<div class="row" style="margin-top:18px"><button class="btn big pri" data-a="verSilabas">'+ICON.book+'Ver en sílabas</button></div>';
+  $('#titulo').value=S.draft.titulo;$('#idioma').value=S.draft.idioma;$('#texto').value=S.draft.texto;
+  dibujaFotos();
+  if(!CFG.url&&!LT)$('#sinia').innerHTML='<p class="warn">Las fotos se leen en la propia tableta (la primera vez necesita internet). Para una lectura más precisa, configura tu servicio de n8n en Ajustes ⚙.</p>';
+}
+function dibujaFotos(){
+  const el=$('#fotos');if(!el)return;
+  el.innerHTML=fotos.map((f,i)=>'<div class="foto'+(f.estado==='error'?' err':'')+'"><img alt="Página '+(i+1)+'" src="'+f.url+'"><span>'+(f.estado==='leyendo'?'<span class="spin"></span>Leyendo… '+esc(f.msg||''):f.estado==='ok'?'Página '+(i+1)+' leída':esc(f.msg||'Error'))+'</span></div>').join('');
+  const ta=$('#texto');if(ta&&document.activeElement!==ta)ta.value=S.draft.texto;
+  const ti=$('#titulo');if(ti&&document.activeElement!==ti)ti.value=S.draft.titulo;
+  const id=$('#idioma');if(id)id.value=S.draft.idioma;
+}
+function textoActual(){return S.texto?textos.find(t=>t.id===S.texto):{titulo:S.draft.titulo,texto:S.draft.texto,idioma:S.draft.idioma}}
+function vLeer(app){
+  const t=textoActual();if(!t){go('lector');return}
+  const a=aj(),l=lector();
+  const tg=(k,txt)=>'<button class="btn" data-a="tg" data-k="'+k+'" aria-pressed="'+!!a[k]+'">'+txt+'</button>';
+  app.innerHTML='<div class="bar">'+
+   '<button class="btn ghost" data-a="'+(S.texto?'lector':'volverEditar')+'" aria-label="Volver">'+ICON.back+'</button>'+
+   '<button class="btn" data-a="tam" data-d="-4" aria-label="Letra más pequeña">A−</button><button class="btn" data-a="tam" data-d="4" aria-label="Letra más grande">A+</button>'+
+   tg('upper','MAYÚS')+tg('sep','sí-la-bas')+tg('reset','Rojo al empezar palabra')+
+   '<select id="font" aria-label="Tipo de letra">'+Object.keys(FONTS).map(k=>'<option'+(a.font===k?' selected':'')+'>'+k+'</option>').join('')+'</select>'+
+   '<select id="esp" aria-label="Espacio entre letras"><option value="n">Espacio normal</option><option value="a">Espacio amplio</option><option value="m">Espacio muy amplio</option></select>'+
+   '<select id="lang" aria-label="Idioma"><option value="es">Castellano</option><option value="ca">Català</option></select>'+
+   '<span class="grow"></span>'+
+   (S.texto?'<button class="btn" data-a="editar">'+ICON.pen+'Corregir</button>':'<button class="btn honey" data-a="guardar">'+ICON.save+'Guardar en '+esc(l.nombre)+'</button>')+
+   '</div>'+
+   '<article class="lectura" id="lect"><h3 class="ttl"></h3><div id="cuerpo"></div></article>'+
+   (S.texto?'<p style="margin-top:30px"><button class="btn ghost danger" data-a="borrarTexto">Borrar este texto</button></p>':'');
+  $('#esp').value=a.esp;$('#lang').value=t.idioma||'es';
+  pintaLectura();
+}
+function pintaLectura(){
+  const t=textoActual(),a=aj(),el=$('#lect');if(!el||!t)return;
+  el.style.fontFamily="'"+FONTS[a.font]+"',sans-serif";el.style.fontSize=a.size+'px';el.style.letterSpacing=ESP[a.esp];
+  el.style.textTransform=a.upper?'uppercase':'none';
+  el.querySelector('.ttl').textContent=t.titulo||'';
+  el.querySelector('#cuerpo').innerHTML=pintar(t.texto,t.idioma||'es',a);
+}
+
+/* ---------- ajustes ---------- */
+let ajT=null;
+function setAj(k,v){const l=lector();if(!l)return;l.aj={...aj(),[k]:v};pintaLectura();
+  const b=document.querySelector('[data-k="'+k+'"]');if(b)b.setAttribute('aria-pressed',!!v);
+  clearTimeout(ajT);ajT=setTimeout(()=>put('lectores',{...l}),700)}
+
+/* ---------- foto → texto ---------- */
+async function reducir(file){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    const sc=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement('canvas');
+    cv.width=Math.round(img.naturalWidth*sc);cv.height=Math.round(img.naturalHeight*sc);
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    return await new Promise(r=>cv.toBlob(r,'image/jpeg',.86));
+  }finally{URL.revokeObjectURL(url)}
+}
+const PROMPT='Eres un transcriptor para una app que ayuda a un niño con dislexia a leer. En la imagen hay un texto escolar (en castellano o catalán). Transcríbelo EXACTAMENTE, palabra por palabra, sin corregir, traducir, resumir ni añadir nada. Reglas: respeta los párrafos (un salto de línea entre párrafos); une las líneas cortadas dentro de un mismo párrafo; une las palabras partidas con guion al final de línea; conserva tildes, diéresis, la ela geminada (l·l) y la puntuación; ignora números de página, cabeceras, pies de foto y textos de ejercicios que no formen parte de la lectura principal; si una parte no se lee, escribe [?]. Responde SOLO con JSON válido con esta forma: {"titulo": "título del texto si aparece, o las primeras palabras (máx. 6)", "idioma": "es" o "ca" u "otro", "texto": "la transcripción"}. Si no hay texto legible, devuelve "texto": "".';
+function sacarJSON(s){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw{msg:'Respuesta no válida'};return JSON.parse(s.slice(a,b+1))}
+async function porServicio(blob){
+  const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(blob)});
+  const h={'Content-Type':'application/json'};if(CFG.clave)h['X-Bee-Key']=CFG.clave;
+  let res;
+  try{res=await fetch(CFG.url,{method:'POST',headers:h,body:JSON.stringify({imagen:b64,tipo:'image/jpeg',prompt:PROMPT})})}
+  catch(e){throw{msg:'Sin conexión con el servicio'}}
+  if(!res.ok)throw{msg:'El servicio respondió '+res.status};
+  let d=await res.json().catch(()=>null);
+  if(Array.isArray(d))d=d[0];
+  if(d&&typeof d.texto==='string')return d;
+  return sacarJSON(String(d?.content?.[0]?.text??d?.text??d?.output??''));
+}
+let tessW=null,tessF=null;
+function cargaScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function enTableta(blob,f){
+  if(!tessW)tessW=(async()=>{
+    if(!window.Tesseract)await cargaScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+    return Tesseract.createWorker('spa+cat',1,{logger:m=>{if(tessF&&m.status==='recognizing text'){tessF.msg=Math.round(m.progress*100)+'%';dibujaFotos()}}});
+  })().catch(e=>{tessW=null;throw{msg:'La primera vez necesita internet'}});
+  const w=await tessW;tessF=f;
+  const {data}=await w.recognize(blob);
+  const t=String(data.text||'').replace(/\r/g,'').replace(/-\n(?=\p{Ll})/gu,'').split(/\n\s*\n/).map(p=>p.replace(/\s*\n\s*/g,' ').trim()).filter(Boolean).join('\n\n');
+  return {texto:t,titulo:'',idioma:adivinaIdioma(t)};
+}
+const NATIVO=!!window.Capacitor?.isNativePlatform?.();
+const LT=NATIVO?(window.Capacitor.Plugins?.LectorTexto||window.Capacitor.registerPlugin?.('LectorTexto')):null;
+async function enDispositivo(blob){
+  const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(blob)});
+  let r;try{r=await LT.leer({imagen:b64})}catch(e){throw{msg:'No se ha podido leer'}}
+  const limpia=s=>String(s||'').replace(/-\n(?=\p{Ll})/gu,'').replace(/\s*\n\s*/g,' ').trim();
+  let bloques=(r.bloques||[]).map(b=>limpia(b.texto)).filter(t=>t&&!/^[\d\s.,:/-]{1,6}$/.test(t));
+  if(!bloques.length&&r.texto)bloques=[limpia(r.texto)];
+  // une bloques partidos a media frase (el bloque anterior no acaba en punto)
+  const out=[];for(const t of bloques){const p=out[out.length-1];if(p&&!/[.!?:»”")]$/.test(p)&&/^\p{Ll}/u.test(t))out[out.length-1]=p+' '+t;else out.push(t)}
+  const texto=out.join('\n\n').replace(/(\p{L})l[.•∙·]\s?l(\p{L})/gu,'$1l·l$2');
+  return {texto,titulo:'',idioma:adivinaIdioma(texto)};
+}
+async function leerFoto(f){
+  f.estado='leyendo';f.msg='';dibujaFotos();
+  try{
+    const blob=await reducir(f.file);
+    const r=CFG.url?await porServicio(blob):LT?await enDispositivo(blob):await enTableta(blob,f);
+    const tx=String(r.texto||'').trim();
+    if(!tx)throw{msg:'No se ve texto'};
+    S.draft.texto=S.draft.texto.trim()?S.draft.texto.trimEnd()+'\n\n'+tx:tx;
+    if(!S.draft.titulo.trim()&&r.titulo)S.draft.titulo=String(r.titulo).slice(0,80);
+    S.draft.idioma=r.idioma==='ca'?'ca':r.idioma==='es'?'es':adivinaIdioma(S.draft.texto);
+    f.estado='ok';
+  }catch(e){f.estado='error';f.msg=e?.msg||'No se ha podido leer'}
+  dibujaFotos();
+}
+async function anadirFotos(files){
+  const nuevas=[...files].filter(f=>f.type.startsWith('image/')).map(file=>({file,url:URL.createObjectURL(file),estado:'cola'}));
+  fotos.push(...nuevas);dibujaFotos();
+  for(const f of nuevas)await leerFoto(f);
+}
+
+/* ---------- acciones ---------- */
+function modalLector(){
+  let color=COLORS[lectores.length%COLORS.length];
+  const m=$('#modal');
+  m.innerHTML='<div class="modal"><form class="box" id="fl"><h3>Nuevo lector</h3><label class="f" for="nom">Nombre</label><input class="t" id="nom" maxlength="30" autocomplete="off" required><label class="f">Color</label><div class="sw">'+COLORS.map(c=>'<button type="button" data-c="'+c+'" style="background:'+c+'" aria-label="Color" aria-pressed="'+(c===color)+'"></button>').join('')+'</div><div class="row" style="margin-top:18px"><button class="btn pri">Crear</button><button type="button" class="btn ghost" data-a="cerrar">Cancelar</button></div></form></div>';
+  m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{color=b.dataset.c;m.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  $('#nom').focus();
+  $('#fl').onsubmit=e=>{e.preventDefault();const n=$('#nom').value.trim();if(!n)return;const l={id:uid(),nombre:n,color,creado:Date.now(),aj:{...DEF}};m.innerHTML='';put('lectores',l);go('lector',{lector:l.id})};
+}
+function modalAjustes(){
+  const m=$('#modal');
+  m.innerHTML='<div class="modal"><form class="box" id="fa"><h3>Ajustes</h3><label class="f" for="curl">Avanzado: dirección de un servicio n8n <span class="note">(déjalo vacío: las fotos se leen en el propio dispositivo)</span></label><input class="t" id="curl" type="url" inputmode="url" autocomplete="off" placeholder="https://tu-n8n/webhook/bee-ocr"><label class="f" for="ccl">Clave del servicio <span class="note">(opcional)</span></label><input class="t" id="ccl" autocomplete="off"><div class="row" style="margin-top:18px"><button class="btn pri">Guardar</button><button type="button" class="btn ghost" data-a="cerrar">Cancelar</button></div><hr style="border:0;border-top:2px solid var(--line);margin:20px 0"><h3 style="font-size:19px">Copia de seguridad</h3><p class="note">Los lectores y textos se guardan en este dispositivo. Haz una copia de vez en cuando o para pasarlos a otro.</p><div class="row"><button type="button" class="btn" data-a="copia">Descargar copia</button><label class="btn">Recuperar copia<input type="file" accept=".json,application/json" hidden id="rec"></label></div></form></div>';
+  $('#curl').value=CFG.url;$('#ccl').value=CFG.clave;
+  $('#fa').onsubmit=e=>{e.preventDefault();CFG={url:$('#curl').value.trim(),clave:$('#ccl').value.trim()};try{localStorage.setItem(LSC,JSON.stringify(CFG))}catch(x){}m.innerHTML='';modo();render()};
+  $('#rec').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.lectores)||!Array.isArray(d.textos))throw 0;
+    for(const l of d.lectores)if(l&&l.id&&!lectores.some(x=>x.id===l.id))lectores.push(l);
+    for(const t of d.textos)if(t&&t.id&&!textos.some(x=>x.id===t.id))textos.push(t);
+    lsSave();m.innerHTML='';render();aviso('Copia recuperada: '+d.lectores.length+' lectores y '+d.textos.length+' textos.')}catch(x){aviso('Ese archivo no es una copia de Bee.')}};
+}
+async function copiaNativa(nombre,json){
+  const P=window.Capacitor.Plugins;
+  const w=await P.Filesystem.writeFile({path:nombre,data:json,directory:'CACHE',encoding:'utf8'});
+  await P.Share.share({title:'Copia de Bee',files:[w.uri]});
+}
+function copia(){const d=new Date(),n=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'bee',lectores,textos},null,1)],{type:'application/json'}));a.download='bee-copia-'+n+'.json';if(NATIVO){copiaNativa(a.download,JSON.stringify({app:'bee',lectores,textos},null,1)).catch(()=>aviso('No se ha podido crear la copia.'));return}document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+function confirmar(txt,si,fn){const m=$('#modal');m.innerHTML='<div class="modal"><div class="box"><h3>¿Seguro?</h3><p></p><div class="row"><button class="btn pri danger" id="si"></button><button class="btn ghost" data-a="cerrar">Cancelar</button></div></div></div>';m.querySelector('p').textContent=txt;$('#si').textContent=si;$('#si').onclick=()=>{m.innerHTML='';fn()}}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,l=lector();
+  if(a==='cerrar'){$('#modal').innerHTML='';return}
+  if(a==='ajustes'){modalAjustes();return}
+  if(a==='copia'){copia();return}
+  if(a==='inicio')go('inicio',{lector:null,texto:null});
+  else if(a==='abrir')go('lector',{lector:b.dataset.id,texto:null});
+  else if(a==='nuevoLector')modalLector();
+  else if(a==='lector')go('lector',{texto:null,editId:null});
+  else if(a==='nuevo'){fotos=[];go('nuevo',{texto:null,editId:null,draft:{titulo:'',texto:'',idioma:'es'}})}
+  else if(a==='leer')go('leer',{texto:b.dataset.id});
+  else if(a==='verSilabas'){leerCampos();if(!S.draft.texto.trim()){aviso('Primero haz una foto o escribe el texto.');return}
+    if(S.editId){const t=textos.find(x=>x.id===S.editId);if(t){put('textos',{...t,titulo:S.draft.titulo.trim()||t.titulo,texto:S.draft.texto,idioma:S.draft.idioma});go('leer',{texto:t.id,editId:null});return}}
+    go('leer',{texto:null})}
+  else if(a==='volverEditar')go('nuevo');
+  else if(a==='guardar'){const t={id:uid(),lectorId:l.id,titulo:S.draft.titulo.trim()||String(S.draft.texto).trim().split(/\s+/).slice(0,5).join(' '),texto:S.draft.texto,idioma:S.draft.idioma,creado:Date.now()};put('textos',t);fotos=[];S.draft={titulo:'',texto:'',idioma:'es'};go('leer',{texto:t.id})}
+  else if(a==='editar'){const t=textoActual();go('nuevo',{editId:t.id,draft:{titulo:t.titulo||'',texto:t.texto,idioma:t.idioma||'es'}})}
+  else if(a==='borrarTexto'){const t=textoActual();confirmar('Se borrará "'+(t.titulo||'este texto')+'".','Borrar texto',()=>{del('textos',t.id);go('lector',{texto:null})})}
+  else if(a==='borrarLector')confirmar('Se borrará a '+l.nombre+' y sus '+textosDe(l.id).length+' textos guardados.','Borrar lector',()=>{textosDe(l.id).forEach(t=>del('textos',t.id));del('lectores',l.id);go('inicio',{lector:null})});
+  else if(a==='tam')setAj('size',Math.max(20,Math.min(96,aj().size+Number(b.dataset.d))));
+  else if(a==='tg')setAj(b.dataset.k,!aj()[b.dataset.k]);
+});
+function leerCampos(){const ti=$('#titulo'),tx=$('#texto'),id=$('#idioma');if(ti)S.draft.titulo=ti.value;if(tx)S.draft.texto=tx.value;if(id)S.draft.idioma=id.value}
+document.addEventListener('input',e=>{if(['titulo','texto','idioma'].includes(e.target.id))leerCampos()});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.f==='foto'&&t.files?.length){anadirFotos(t.files);t.value=''}
+  else if(t.id==='font')setAj('font',t.value);
+  else if(t.id==='esp')setAj('esp',t.value);
+  else if(t.id==='lang'){if(S.texto){const x=textoActual();put('textos',{...x,idioma:t.value})}else S.draft.idioma=t.value;setTimeout(pintaLectura)}
+});
+
+/* ---------- arranque ---------- */
+local();
+}
+</script>
+</body>
+</html>

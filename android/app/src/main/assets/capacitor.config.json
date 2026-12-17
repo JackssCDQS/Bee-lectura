@@ -1,0 +1,8 @@
+{
+	"appId": "cat.beelectura.app",
+	"appName": "Bee Lectura",
+	"webDir": "www",
+	"android": {
+		"allowMixedContent": false
+	}
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Bee Lectura</string>
+    <string name="title_activity_main">Bee Lectura</string>
+    <string name="package_name">cat.beelectura.app</string>
+    <string name="custom_url_scheme">cat.beelectura.app</string>
+</resources>
